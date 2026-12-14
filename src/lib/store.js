@@ -9,7 +9,7 @@ export const EMPTY_TARGET = { goal: 'kerja', role: '', customName: '', customSki
 
 export const EMPTY_CV = { headline: '', summary: '', phone: '', city: '', portfolioUrl: '', showQr: true };
 
-export const EMPTY_DATA = { version: 1, profile: EMPTY_PROFILE, entries: [], target: EMPTY_TARGET, cv: EMPTY_CV };
+export const EMPTY_DATA = { version: 1, onboarded: false, profile: EMPTY_PROFILE, entries: [], target: EMPTY_TARGET, cv: EMPTY_CV };
 
 export const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
 
@@ -62,7 +62,9 @@ export function sanitize(data) {
     headline: str(c.headline, 120), summary: str(c.summary, 900), phone: str(c.phone, 40), city: str(c.city, 80),
     portfolioUrl: str(c.portfolioUrl, 300), showQr: c.showQr !== false,
   };
-  return { version: 1, profile, entries, target, cv };
+  // Pengguna lama yang sudah punya catatan dianggap sudah selesai panduan.
+  const onboarded = typeof data.onboarded === 'boolean' ? data.onboarded : entries.length > 0;
+  return { version: 1, onboarded, profile, entries, target, cv };
 }
 
 export function useStore() {

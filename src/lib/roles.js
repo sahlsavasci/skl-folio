@@ -61,9 +61,9 @@ const CORE = {
 };
 
 export const GOALS = [
-  { id: 'pkl', label: 'PKL', title: 'Cari tempat PKL', desc: 'Tonjolkan keterampilan praktis inti jurusanmu dan bukti kamu cepat belajar.' },
-  { id: 'kerja', label: 'Kerja', title: 'Melamar kerja', desc: 'Pilih posisi yang dituju. Folio mencocokkan karya dengan keahlian yang dicari perusahaan.' },
-  { id: 'kuliah', label: 'Kuliah', title: 'Daftar kuliah / beasiswa', desc: 'Tonjolkan prestasi, sertifikasi resmi, dan proyek yang menunjukkan kedalaman.' },
+  { id: 'pkl', label: 'PKL', title: 'Cari tempat PKL', desc: 'Cari tempat PKL. Yang ditonjolkan: keterampilan praktis jurusanmu.' },
+  { id: 'kerja', label: 'Kerja', title: 'Melamar kerja', desc: 'Melamar kerja. Nanti pilih posisinya.' },
+  { id: 'kuliah', label: 'Kuliah', title: 'Daftar kuliah / beasiswa', desc: 'Daftar kuliah atau beasiswa. Yang ditonjolkan: prestasi dan sertifikat.' },
 ];
 
 export const SKILLS = S;

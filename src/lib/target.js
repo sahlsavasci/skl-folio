@@ -12,7 +12,7 @@ export function scoreForTarget(e, target, now = Date.now()) {
   const matched = target.skills.filter((s) => matchSkill(e, s));
   if (matched.length) {
     score += 18 + matched.length * 12;
-    reasons.push(`cocok: ${matched.slice(0, 3).map((s) => s.name).join(', ')}`);
+    reasons.push(`cocok: ${matched.slice(0, 2).map((s) => s.name).join(', ')}`);
   } else {
     score -= 15;
   }
@@ -28,12 +28,12 @@ export function scoreForTarget(e, target, now = Date.now()) {
   if (isValidUrl(e.url)) {
     const k = linkInfo(e.url).kind;
     score += 10;
-    if (k === 'repo' || k === 'live' || k === 'play' || k === 'visual') { score += 6; reasons.push('bukti bisa dibuka'); }
-    else if (k === 'cert') { score += 6; reasons.push('bisa diverifikasi'); }
+    if (k === 'repo' || k === 'live' || k === 'play' || k === 'visual') { score += 6; reasons.push('ada link'); }
+    else if (k === 'cert') { score += 6; reasons.push('ada link'); }
   } else {
-    score -= 8; reasons.push('tanpa tautan');
+    score -= 8; reasons.push('belum ada link');
   }
-  if (/\d/.test(e.result)) { score += 8; reasons.push('hasil terukur'); }
+  if (/\d/.test(e.result)) { score += 8; reasons.push('hasil pakai angka'); }
   return { score: Math.round(score), reasons: reasons.slice(0, 4), matched: matched.map((s) => s.id) };
 }
 

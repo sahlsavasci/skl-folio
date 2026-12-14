@@ -63,6 +63,7 @@ export function sampleData(jurusan) {
   const now = Date.now();
   const key = SETS[jurusan] ? jurusan : 'RPL';
   return {
+    onboarded: true,
     profile: { ...set.profile, jurusan: key },
     target: { goal: 'kerja', role: DEFAULT_ROLE[key], customName: '', customSkills: '', overrides: {} },
     cv: { headline: '', summary: '', phone: '0812-3456-7890', city: 'Bandung, Jawa Barat', portfolioUrl: set.portfolio, showQr: true },

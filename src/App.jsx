@@ -1,23 +1,29 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { APP_NAME, APP_TAGLINE, TEAM_NAME } from './config.js';
+import { APP_NAME, TEAM_NAME } from './config.js';
 import { EMPTY_DATA, sanitize, sortEntries, uid, useStore } from './lib/store.js';
 import { sampleData } from './lib/sample.js';
 import { download, slug } from './lib/util.js';
 import { getTemplate } from './lib/templates.js';
+import { resolveTarget } from './lib/roles.js';
+import { autoSummary, rankForTarget, skillMap } from './lib/target.js';
 import QuickAdd from './components/QuickAdd.jsx';
-import EntryCard from './components/EntryCard.jsx';
 import Curate from './components/Curate.jsx';
 import StoryModal from './components/StoryModal.jsx';
 import TargetView from './components/TargetView.jsx';
 import ResultsView from './components/ResultsView.jsx';
-import { resolveTarget } from './lib/roles.js';
-import { autoSummary, rankForTarget, skillMap } from './lib/target.js';
+import Home from './components/Home.jsx';
+import Wizard, { Progress } from './components/Wizard.jsx';
+
+const NAV = [['home', 'Beranda'], ['karya', 'Karya saya'], ['tujuan', 'CV & keahlian']];
 
 export default function App() {
   const [data, setData] = useStore();
-  const [tab, setTab] = useState('catat');
+  const [route, setRoute] = useState('home');
+  const [step, setStep] = useState(0);
   const [editing, setEditing] = useState(null);
   const [story, setStory] = useState(null);
+  const [prefill, setPrefill] = useState(null);
+  const [justSaved, setJustSaved] = useState(null);
   const [toastMsg, setToastMsg] = useState(null);
   const [menu, setMenu] = useState(false);
   const toastTimer = useRef(null);
@@ -31,8 +37,6 @@ export default function App() {
 
   const entries = data.entries;
   const jurusan = data.profile.jurusan;
-  const [prefill, setPrefill] = useState(null);
-
   const target = useMemo(() => resolveTarget(data.target, jurusan), [data.target, jurusan]);
   const ranked = useMemo(() => rankForTarget(entries, target, data.target.overrides), [entries, target, data.target.overrides]);
   const picks = useMemo(() => {
@@ -42,12 +46,15 @@ export default function App() {
   const map = useMemo(() => skillMap(entries, target), [entries, target]);
   const summary = useMemo(() => autoSummary(data.profile, target, picks, map), [data.profile, target, picks, map]);
 
+  const go = (r) => { setRoute(r); setJustSaved(null); setMenu(false); window.scrollTo(0, 0); };
+  const setProfile = (profile) => setData((d) => ({ ...d, profile }));
+  const setTarget = (t) => setData((d) => ({ ...d, target: t }));
+
   const addEntry = (e) => {
     setData((d) => {
       const minOrder = d.entries.reduce((m, x) => Math.min(m, x.order), 0);
       return { ...d, entries: [{ ...e, id: uid(), pinned: false, order: minOrder - 1, createdAt: Date.now() }, ...d.entries] };
     });
-    toast(`“${e.title}” tercatat${e.show ? ' dan masuk portofolio' : ' sebagai arsip'}.`);
   };
   const updateEntry = (id, patch) => setData((d) => ({ ...d, entries: d.entries.map((e) => (e.id === id ? { ...e, ...patch } : e)) }));
   const deleteEntry = (entry) => {
@@ -57,25 +64,25 @@ export default function App() {
       delete overrides[entry.id];
       return { ...d, entries: d.entries.filter((e) => e.id !== entry.id), target: { ...d.target, overrides } };
     });
-    toast(`“${entry.title}” dihapus.`, { label: 'Urungkan', run: () => setData(snapshot) });
+    toast(`“${entry.title}” dihapus.`, { label: 'Batalkan', run: () => setData(snapshot) });
   };
   const reorder = (ids) => setData((d) => ({ ...d, entries: d.entries.map((e) => ({ ...e, order: ids.indexOf(e.id) })) }));
   const applyPicks = (ids) => {
     setData((d) => ({ ...d, entries: d.entries.map((e) => ({ ...e, pinned: ids.includes(e.id), show: ids.includes(e.id) ? true : e.show })) }));
-    toast('5 karya teratas dijadikan sorotan.');
+    toast('5 karya terbaik ditandai sebagai andalan.');
   };
 
-  const loadSample = (key = jurusan) => {
+  const loadSample = (key = jurusan, to = 'hasil') => {
     const snapshot = data;
     setData((d) => ({ ...d, version: 1, ...sampleData(key) }));
     setMenu(false);
-    toast(`Contoh data ${getTemplate(key).short} dimuat.`, snapshot.entries.length ? { label: 'Urungkan', run: () => setData(snapshot) } : null);
+    go(to);
+    toast(`Contoh data siswa ${getTemplate(key).short} dimuat. Hapus lewat menu ⋯ kapan saja.`, snapshot.entries.length ? { label: 'Batalkan', run: () => setData(snapshot) } : null);
   };
-
   const exportJson = () => {
     download(`skl-folio-cadangan-${slug(data.profile.name)}-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 2), 'application/json');
     setMenu(false);
-    toast('Cadangan JSON diunduh. Simpan di Drive agar aman.');
+    toast('File cadangan diunduh. Simpan di Drive supaya aman.');
   };
   const importJson = async (file) => {
     setMenu(false);
@@ -83,47 +90,104 @@ export default function App() {
       const parsed = sanitize(JSON.parse(await file.text()));
       if (!parsed) throw new Error('bad');
       const snapshot = data;
-      setData(parsed);
-      toast(`${parsed.entries.length} catatan dipulihkan dari cadangan.`, { label: 'Urungkan', run: () => setData(snapshot) });
+      setData({ ...parsed, onboarded: true });
+      go('home');
+      toast(`${parsed.entries.length} karya dipulihkan.`, { label: 'Batalkan', run: () => setData(snapshot) });
     } catch {
-      toast('File ini bukan cadangan SKL Folio yang valid.');
+      toast('File ini bukan file cadangan SKL Folio.');
     }
   };
   const clearAll = () => {
     const snapshot = data;
     setData(EMPTY_DATA);
+    setStep(0);
     setMenu(false);
-    toast('Semua data dihapus.', { label: 'Urungkan', run: () => setData(snapshot) });
+    toast('Semua data dihapus.', { label: 'Batalkan', run: () => setData(snapshot) });
   };
 
-  const recent = [...entries].sort((a, b) => b.createdAt - a.createdAt).slice(0, 5);
+  const inWizard = !data.onboarded;
+  const finishWizard = () => { setData((d) => ({ ...d, onboarded: true })); go('home'); };
+  const navActive = route === 'hasil' ? 'tujuan' : route === 'tambah' ? 'karya' : route;
+
+  let content;
+  if (inWizard && step < 3) {
+    content = (
+      <Wizard step={step} setStep={(s) => { setStep(s); window.scrollTo(0, 0); }} data={data} target={target}
+        onProfile={setProfile} onTarget={setTarget}
+        onAdd={(e) => { addEntry(e); toast(`“${e.title}” tersimpan.`); }}
+        onSample={() => loadSample(jurusan, 'hasil')} />
+    );
+  } else if (inWizard || route === 'hasil') {
+    content = (
+      <>
+        {inWizard && <div className="screen screen--wide no-print"><Progress step={3} /></div>}
+        <ResultsView data={data} target={target} picks={picks} map={map} summary={summary} toast={toast}
+          wizard={inWizard} onFinish={finishWizard}
+          onProfile={setProfile} onCv={(cv) => setData((d) => ({ ...d, cv }))}
+          onGoTarget={() => { if (inWizard) setStep(2); else go('tujuan'); }}
+          onAddFor={(gap) => { setData((d) => ({ ...d, onboarded: true })); setPrefill({ key: Date.now(), tags: [gap.name] }); go('tambah'); }} />
+      </>
+    );
+  } else if (route === 'tambah') {
+    content = (
+      <div className="screen screen--narrow">
+        <h1 className="screen-title">Tambah karya</h1>
+        <p className="screen-sub">Proyek atau sertifikat yang kamu kumpulkan di SKL.</p>
+        {justSaved ? (
+          <div className="panel saved">
+            <p className="saved-mark">✓</p>
+            <h2>“{justSaved}” tersimpan</h2>
+            <p className="muted">CV dan peta keahlianmu ikut diperbarui otomatis.</p>
+            <div className="screen-cta row">
+              <button type="button" className="btn btn-primary" onClick={() => setJustSaved(null)}>Tambah karya lain</button>
+              <button type="button" className="btn btn-ghost" onClick={() => go('karya')}>Lihat karya saya</button>
+            </div>
+          </div>
+        ) : (
+          <div className="panel">
+            <QuickAdd big key={prefill?.key || 'qa'} prefill={prefill} jurusan={jurusan} onCancel={() => go('home')}
+              onSave={(e) => { addEntry(e); setPrefill(null); setJustSaved(e.title); }} />
+          </div>
+        )}
+      </div>
+    );
+  } else if (route === 'karya') {
+    content = (
+      <Curate entries={sortEntries(entries)} onUpdate={updateEntry} onEdit={setEditing} onStory={setStory} onDelete={deleteEntry}
+        onReorder={reorder} onApplyPicks={applyPicks} onLoadSample={() => loadSample(jurusan, 'karya')} onAdd={() => go('tambah')} />
+    );
+  } else if (route === 'tujuan') {
+    content = <TargetView data={data} target={target} ranked={ranked} onTarget={setTarget} onNext={() => go('hasil')} onGoAdd={() => go('tambah')} />;
+  } else {
+    content = <Home data={data} target={target} onGo={go} />;
+  }
 
   return (
     <div className="app">
       <header className="top app-chrome">
-        <a className="logo" href="#" onClick={(e) => { e.preventDefault(); setTab('catat'); }}>
+        <a className="logo" href="#" onClick={(e) => { e.preventDefault(); if (!inWizard) go('home'); }}>
           <span className="logo-mark">S</span>
           <span className="logo-text">{APP_NAME}</span>
         </a>
-        <nav className="tabs" aria-label="Menu utama">
-          {[['catat', 'Catat', null], ['kurasi', 'Kurasi', entries.length], ['tujuan', 'Tujuan', null], ['hasil', 'Hasil', picks.length || null]].map(([k, l, n], i) => (
-            <button type="button" key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)} aria-current={tab === k ? 'page' : undefined}>
-              <span className="tab-no">{i + 1}</span>{l}{n != null && <span className="tab-count">{n}</span>}
-            </button>
-          ))}
-        </nav>
-        <div className="menu-wrap">
-          <button type="button" className="btn btn-ghost" onClick={() => setMenu((m) => !m)} aria-expanded={menu}>Data ▾</button>
+        {!inWizard && (
+          <nav className="nav" aria-label="Menu utama">
+            {NAV.map(([k, l]) => (
+              <button type="button" key={k} className={navActive === k ? 'on' : ''} onClick={() => go(k)} aria-current={navActive === k ? 'page' : undefined}>{l}</button>
+            ))}
+          </nav>
+        )}
+        <div className="menu-wrap top-menu">
+          <button type="button" className="icon-btn" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-label="Pengaturan data">⋯</button>
           {menu && (
             <div className="menu" onMouseLeave={() => setMenu(false)}>
               <p className="menu-label">Contoh data</p>
               {['TKJ', 'RPL', 'GAME', 'DESAIN'].map((k) => (
-                <button type="button" key={k} onClick={() => loadSample(k)}>Muat contoh {getTemplate(k).short}</button>
+                <button type="button" key={k} onClick={() => loadSample(k, 'hasil')}>Contoh siswa {getTemplate(k).short}</button>
               ))}
               <hr />
               <p className="menu-label">Cadangan</p>
-              <button type="button" onClick={exportJson}>Ekspor cadangan (.json)</button>
-              <button type="button" onClick={() => fileRef.current?.click()}>Impor cadangan…</button>
+              <button type="button" onClick={exportJson}>Unduh file cadangan</button>
+              <button type="button" onClick={() => fileRef.current?.click()}>Pulihkan dari file cadangan</button>
               <hr />
               <button type="button" className="danger" onClick={clearAll}>Hapus semua data</button>
             </div>
@@ -132,72 +196,18 @@ export default function App() {
         </div>
       </header>
 
-      <main className="main">
-        {tab === 'catat' && (
-          <div className="catat">
-            <section className="catat-intro app-chrome">
-              <p className="eyebrow">Dari SKL ke CV, otomatis</p>
-              <h1>Catat karyamu sekali.<br /><em>Pilih tujuanmu.</em></h1>
-              <p className="lead">Setiap kali mengumpulkan SKL di web sekolah, catat di sini dalam 30 detik. Saat butuh PKL, kerja, atau kuliah, Folio memilih karya terbaik untuk tujuan itu dan menyiapkan CV serta peta keahlianmu.</p>
-              <ol className="steps">
-                <li><b>Catat</b> proyek dan sertifikat SKL.</li>
-                <li><b>Kurasi</b> yang penting dan yang arsip.</li>
-                <li><b>Pilih tujuan</b>: PKL, kerja (pilih posisi), atau kuliah.</li>
-                <li><b>Hasil</b>: CV satu halaman dan peta keahlian beserta celahnya.</li>
-              </ol>
-              {!entries.length && (
-                <button type="button" className="btn btn-ghost" onClick={() => loadSample()}>Coba dengan contoh data →</button>
-              )}
-            </section>
-            <section className="panel qa-panel">
-              <div className="qa-head">
-                <h2>Catat SKL baru</h2>
-                <span className="timer">± 30 detik</span>
-              </div>
-              <QuickAdd key={prefill?.key || 'qa'} prefill={prefill} jurusan={jurusan} onSave={(e) => { addEntry(e); setPrefill(null); }} autoFocus={!!prefill} />
-            </section>
-            {recent.length > 0 && (
-              <section className="recent">
-                <div className="recent-head">
-                  <h2>Baru dicatat</h2>
-                  <button type="button" className="link-btn" onClick={() => setTab('kurasi')}>Lihat semua {entries.length} →</button>
-                </div>
-                <div className="cards">
-                  {recent.map((e) => (
-                    <EntryCard key={e.id} entry={e} compact onChange={(p) => updateEntry(e.id, p)} onEdit={() => setEditing(e)} onStory={() => setStory(e)} onDelete={() => deleteEntry(e)} />
-                  ))}
-                </div>
-              </section>
-            )}
-          </div>
-        )}
-        {tab === 'kurasi' && (
-          <Curate entries={sortEntries(entries)} onUpdate={updateEntry} onEdit={setEditing} onStory={setStory} onDelete={deleteEntry}
-            onReorder={reorder} onApplyPicks={applyPicks} onLoadSample={() => loadSample()} />
-        )}
-        {tab === 'tujuan' && (
-          <TargetView data={data} target={target} ranked={ranked} onTarget={(t) => setData((d) => ({ ...d, target: t }))}
-            onNext={() => setTab('hasil')} onGoCatat={() => setTab('catat')} />
-        )}
-        {tab === 'hasil' && (
-          <ResultsView data={data} target={target} picks={picks} map={map} summary={summary} toast={toast}
-            onProfile={(profile) => setData((d) => ({ ...d, profile }))}
-            onCv={(cv) => setData((d) => ({ ...d, cv }))}
-            onGoTarget={() => setTab('tujuan')}
-            onAddFor={(gap) => { setPrefill({ key: Date.now(), tags: [gap.name] }); setTab('catat'); toast(`Catat karya yang menunjukkan ${gap.name}.`); }} />
-        )}
-      </main>
+      <main className="main">{content}</main>
 
       <footer className="foot app-chrome">
-        <span>{APP_NAME} · {APP_TAGLINE}</span>
-        <span>Data tersimpan di browser ini saja · Dibuat oleh <strong>{TEAM_NAME}</strong></span>
+        <span>{APP_NAME} · Data tersimpan di browser ini saja, tidak dikirim ke mana pun.</span>
+        <span>Dibuat oleh <strong>{TEAM_NAME}</strong></span>
       </footer>
 
       {editing && (
         <div className="modal-back" onMouseDown={(e) => e.target === e.currentTarget && setEditing(null)}>
-          <div className="modal" role="dialog" aria-modal="true" aria-label="Ubah catatan">
+          <div className="modal" role="dialog" aria-modal="true" aria-label="Ubah karya">
             <div className="modal-head">
-              <h2>Ubah catatan</h2>
+              <h2>Ubah karya</h2>
               <button type="button" className="icon-btn" onClick={() => setEditing(null)} aria-label="Tutup">×</button>
             </div>
             <QuickAdd initial={editing} jurusan={jurusan} onCancel={() => setEditing(null)}
