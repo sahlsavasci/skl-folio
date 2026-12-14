@@ -1,0 +1,192 @@
+/* Halaman portofolio. Semua aturan di bawah .pf agar bisa diekspor ke HTML mandiri. */
+.pf {
+  --pf-paper: #fbfaf7;
+  --pf-ink: #17130f;
+  --pf-ink-2: #4a433d;
+  --pf-muted: #8a827a;
+  --pf-line: #e6e1d9;
+  --pf-red: #d4140b;
+  --pf-red-soft: #fbe7e4;
+  --pf-serif: "Instrument Serif", "Times New Roman", Georgia, serif;
+  --pf-sans: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --pf-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  background: var(--pf-paper);
+  color: var(--pf-ink);
+  font: 16px/1.55 var(--pf-sans);
+  padding: 56px 64px 40px;
+  max-width: 1040px;
+  margin: 0 auto;
+  position: relative;
+}
+.pf * { box-sizing: border-box; }
+.pf a { color: inherit; }
+.pf h1, .pf h2, .pf h3, .pf h4, .pf p { margin: 0; }
+
+/* Hero */
+.pf-topline {
+  display: flex; justify-content: space-between; gap: 24px;
+  font: 500 11.5px/1 var(--pf-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--pf-muted);
+  padding-bottom: 18px; border-bottom: 1px solid var(--pf-ink);
+}
+.pf-topline span:first-child { color: var(--pf-red); }
+.pf-name {
+  font: 400 clamp(56px, 8.4vw, 104px)/.92 var(--pf-serif);
+  letter-spacing: -.025em; margin-top: 44px; padding-bottom: .12em;
+}
+.pf-name em { font-style: italic; color: var(--pf-red); }
+.pf-role { margin-top: 10px; font-weight: 600; font-size: 18px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pf-role-sub { font-weight: 400; color: var(--pf-muted); }
+.pf-dot { width: 9px; height: 9px; background: var(--pf-red); border-radius: 50%; display: inline-block; }
+.pf-bio { margin-top: 16px; max-width: 60ch; font-size: 17px; color: var(--pf-ink-2); }
+.pf-contact { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 20px; font: 13px var(--pf-mono); }
+.pf-contact a { text-decoration: none; border-bottom: 1px solid var(--pf-line); padding-bottom: 2px; }
+.pf-contact a:hover { border-color: var(--pf-red); color: var(--pf-red); }
+.pf-stats {
+  display: grid; grid-template-columns: repeat(4, 1fr); margin: 40px 0 0;
+  border-top: 1px solid var(--pf-line); border-bottom: 1px solid var(--pf-line);
+}
+.pf-stats div { padding: 16px 0 14px; border-right: 1px solid var(--pf-line); padding-left: 18px; }
+.pf-stats div:first-child { padding-left: 0; }
+.pf-stats div:last-child { border-right: 0; }
+.pf-stats dt { font: 500 10.5px var(--pf-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--pf-muted); }
+.pf-stats dd { margin: 4px 0 0; font: 400 40px/1 var(--pf-serif); }
+
+/* Section */
+.pf-section { margin-top: 56px; }
+.pf-section > h2 {
+  display: flex; align-items: baseline; gap: 14px; margin-bottom: 22px;
+  font: 400 32px/1 var(--pf-serif); letter-spacing: -.01em;
+}
+.pf-section > h2::before { content: ""; width: 28px; height: 3px; background: var(--pf-red); align-self: center; }
+.pf-section > h2 small { font: 500 11px var(--pf-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--pf-muted); }
+.pf-empty { margin-top: 48px; padding: 40px; border: 1px dashed var(--pf-line); text-align: center; color: var(--pf-muted); }
+
+/* Keahlian */
+.pf-skills ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pf-skills li {
+  font-size: calc(13px + var(--w) * 1.5px); font-weight: 500;
+  padding: 6px 12px; border: 1px solid var(--pf-line); border-radius: 999px; background: #fff;
+}
+.pf-skills li sup { font: 10px var(--pf-mono); color: var(--pf-red); margin-left: 4px; }
+
+/* Shared bits */
+.pf-meta { display: flex; gap: 12px; white-space: nowrap; flex-wrap: wrap; font: 500 11px var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--pf-muted); }
+.pf-no { color: var(--pf-red); }
+.pf-tags { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.pf-tags li { font: 11.5px var(--pf-mono); padding: 3px 8px; background: #f1ede7; border-radius: 4px; color: var(--pf-ink-2); }
+.pf-link {
+  display: inline-flex; align-items: center; gap: 10px; margin-top: 14px; text-decoration: none;
+  font: 500 12.5px var(--pf-mono); white-space: nowrap;
+}
+.pf-link-platform { color: var(--pf-muted); }
+.pf-link-verb { color: var(--pf-red); border-bottom: 1px solid currentColor; }
+.pf-link:hover .pf-link-verb { color: var(--pf-ink); }
+.pf-issuer { font-size: 14px; color: var(--pf-muted); margin-top: 4px; }
+.pf-date { font: 12px var(--pf-mono); color: var(--pf-muted); white-space: nowrap; }
+
+/* Sorotan */
+.pf-hls { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.pf-hls--1 { grid-template-columns: 1fr; }
+.pf-hl {
+  background: #fff; border: 1px solid var(--pf-line); border-top: 3px solid var(--pf-ink);
+  display: flex; flex-direction: column; break-inside: avoid;
+}
+.pf-hl-body { padding: 22px 24px 24px; display: flex; flex-direction: column; flex: 1; }
+.pf-hl h3 { font: 400 28px/1.08 var(--pf-serif); margin-top: 12px; letter-spacing: -.01em; }
+.pf-result { margin-top: 10px; color: var(--pf-ink-2); font-size: 15px; }
+.pf-hl .pf-link { margin-top: auto; padding-top: 16px; }
+.pf-hl--visual { border-top: 1px solid var(--pf-line); }
+
+/* Cover generatif (Desain dan Game Dev) */
+.pf-cover {
+  aspect-ratio: 16 / 10; position: relative; overflow: hidden; display: flex; align-items: flex-end; padding: 14px 16px;
+  background: var(--pf-ink); color: #fff;
+}
+.pf-cover-mark { font: italic 400 clamp(64px, 9vw, 120px)/.8 var(--pf-serif); letter-spacing: -.04em; position: relative; z-index: 1; }
+.pf-cover-no { position: absolute; top: 12px; right: 14px; font: 500 11px var(--pf-mono); letter-spacing: .1em; opacity: .8; }
+.pf-cover::after { content: ""; position: absolute; inset: 0; }
+.pf-cover--a { background: var(--pf-red); }
+.pf-cover--a::after { background: radial-gradient(circle at 85% 30%, rgba(255,255,255,.22) 0 22%, transparent 23%); }
+.pf-cover--b { background: var(--pf-ink); }
+.pf-cover--b::after { background: repeating-linear-gradient(135deg, rgba(212,20,11,.55) 0 2px, transparent 2px 14px); }
+.pf-cover--c { background: #efe9e0; color: var(--pf-ink); }
+.pf-cover--c .pf-cover-mark { color: var(--pf-red); }
+.pf-cover--c::after { background: linear-gradient(90deg, transparent 62%, var(--pf-ink) 62% 64%, transparent 64%); }
+.pf-cover--d { background: #2a2420; }
+.pf-cover--d::after { background: radial-gradient(circle at 20% 20%, var(--pf-red) 0 14%, transparent 15%), linear-gradient(0deg, rgba(255,255,255,.06) 50%, transparent 50%); background-size: auto, 100% 8px; }
+
+/* Baris proyek (RPL, TKJ, Game) */
+.pf-rows { border-top: 1px solid var(--pf-line); }
+.pf-row {
+  display: grid; grid-template-columns: 96px 1fr auto; gap: 24px; align-items: start;
+  padding: 20px 0; border-bottom: 1px solid var(--pf-line); break-inside: avoid;
+}
+.pf-row .pf-date { padding-top: 5px; }
+.pf-row h4 { font-size: 18px; font-weight: 600; letter-spacing: -.005em; }
+.pf-row p { color: var(--pf-ink-2); font-size: 15px; margin-top: 4px; }
+.pf-row .pf-link { margin-top: 3px; }
+
+/* Petak karya (Desain) */
+.pf-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 22px; }
+.pf-tile { break-inside: avoid; }
+.pf-tile h4 { font: 400 22px/1.15 var(--pf-serif); margin-top: 12px; }
+.pf-tile p { font-size: 14px; color: var(--pf-ink-2); margin-top: 6px; }
+.pf-row-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.pf-row-foot .pf-link { margin-top: 10px; }
+
+/* Sertifikat */
+.pf-certs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.pf-cert { display: flex; gap: 14px; padding: 14px 16px; border: 1px solid var(--pf-line); background: #fff; break-inside: avoid; }
+.pf-cert-seal {
+  flex: none; width: 42px; height: 42px; border-radius: 50%;
+  display: grid; place-items: center; font: 600 13px var(--pf-mono);
+  border: 1.5px solid var(--pf-red); color: var(--pf-red); background: var(--pf-red-soft);
+}
+.pf-cert h4 { font-size: 15.5px; font-weight: 600; line-height: 1.3; }
+.pf-cert .pf-link { margin-top: 8px; }
+.pf-certs--big { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.pf-cert--big { padding: 20px 22px; border-left: 3px solid var(--pf-red); }
+.pf-cert--big .pf-cert-seal { width: 52px; height: 52px; font-size: 15px; }
+.pf-cert--big h4 { font: 400 22px/1.15 var(--pf-serif); }
+.pf-cert-result { font-size: 14px; color: var(--pf-ink-2); margin-top: 8px; }
+
+/* Variasi per jurusan */
+.pf--tkj .pf-hl { border-top-color: var(--pf-red); }
+.pf--tkj .pf-name em { color: var(--pf-ink); text-decoration: underline; text-decoration-color: var(--pf-red); text-decoration-thickness: 4px; text-underline-offset: 8px; }
+.pf--rpl .pf-hl-body .pf-meta::before { content: "~/"; color: var(--pf-red); }
+.pf--game .pf-cover-mark { font-style: normal; font-family: var(--pf-mono); font-weight: 500; font-size: clamp(48px, 6vw, 80px); }
+.pf--desain .pf-name { font-style: italic; }
+.pf--desain .pf-name em { font-style: normal; }
+
+.pf-foot {
+  margin-top: 72px; padding-top: 16px; border-top: 1px solid var(--pf-ink);
+  display: flex; justify-content: space-between; gap: 16px;
+  font: 11.5px var(--pf-mono); letter-spacing: .06em; color: var(--pf-muted);
+}
+
+@media (max-width: 760px) {
+  .pf { padding: 32px 22px; }
+  .pf-hls, .pf-tiles, .pf-certs, .pf-certs--big { grid-template-columns: 1fr; }
+  .pf-stats { grid-template-columns: repeat(2, 1fr); }
+  .pf-row { grid-template-columns: 1fr; gap: 6px; }
+}
+
+@media print {
+  .pf { padding: 0; max-width: none; background: #fff; font-size: 13.5px; }
+  .pf-name { font-size: 64px; margin-top: 28px; }
+  .pf-section { margin-top: 30px; }
+  .pf-stats { margin-top: 24px; }
+  .pf-hl h3 { font-size: 22px; }
+  .pf-foot { margin-top: 36px; }
+  .pf-hl, .pf-cert, .pf-skills li { background: #fff; }
+  .pf-section { break-inside: auto; }
+  .pf-section > h2 { break-after: avoid; }
+  .pf-cover, .pf-cover::after, .pf-cert-seal, .pf-dot, .pf-section > h2::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pf-link { white-space: normal; }
+  .pf-hls, .pf-certs, .pf-tiles { display: flex; flex-wrap: wrap; }
+  .pf-hl, .pf-cert { width: calc(50% - 9px); }
+  .pf-hls--1 .pf-hl { width: 100%; }
+  .pf-tile { width: calc(33.3% - 15px); }
+  .pf-cover { aspect-ratio: 16 / 6 !important; }
+  .pf-cover-mark { font-size: 56px !important; }
+}
